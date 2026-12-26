@@ -1,0 +1,120 @@
+name: CI & Deploy to Vercel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target Vercel deployment environment
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - preview
+
+jobs:
+  ci:
+    name: Typecheck, Lint, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+  deploy-vercel:
+    name: Deploy to Vercel
+    needs: ci
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Deploy via Vercel CLI (when VERCEL_TOKEN is configured)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
+          DISPATCH_ENV: ${{ github.event.inputs.environment }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID not all configured — skipping GitHub Actions CLI deploy (Vercel Git integration handles automatic deploys)."
+            {
+              echo "### Vercel CLI Deploy Skipped"
+              echo ""
+              echo "Configure the following in **GitHub → Settings → Secrets and variables → Actions** to enable Actions-driven Vercel CLI deployments:"
+              echo "- Secret: \`VERCEL_TOKEN\` (https://vercel.com/account/tokens)"
+              echo "- Variable or Secret: \`VERCEL_ORG_ID\`"
+              echo "- Variable or Secret: \`VERCEL_PROJECT_ID\`"
+              echo ""
+              echo "Note: Vercel's native Git integration continues to deploy automatically on pushes to \`main\` and pull requests."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          npm install --global vercel@latest
+
+          IS_PROD="false"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            IS_PROD="true"
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$DISPATCH_ENV" = "production" ]; then
+            IS_PROD="true"
+          fi
+
+          if [ "$IS_PROD" = "true" ]; then
+            echo "Pulling production Vercel settings..."
+            vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+            echo "Building prebuilt production output..."
+            vercel build --prod --token="$VERCEL_TOKEN"
+            DEPLOY_URL=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+            ENV_LABEL="Production"
+          else
+            echo "Pulling preview Vercel settings..."
+            vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+            echo "Building prebuilt preview output..."
+            vercel build --token="$VERCEL_TOKEN"
+            DEPLOY_URL=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+            ENV_LABEL="Preview"
+          fi
+
+          echo "Deployed URL: $DEPLOY_URL"
+          {
+            echo "### Vercel ${ENV_LABEL} Deployment Complete"
+            echo ""
+            echo "- URL: ${DEPLOY_URL}"
+          } >> "$GITHUB_STEP_SUMMARY"
