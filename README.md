@@ -3,7 +3,8 @@
 An interactive electrical engineering web app for converting **Hong Kong Sewage Treatment Plant (HK STP)** multi-line circuit diagrams into standardized **IEC 60617 Single Line Diagrams (SLDs)** following Hong Kong **Drainage Services Department (DSD)**, **EMSD Code of Practice (CoP)** for the Electricity (Wiring) Regulations (Cap. 406E), and **BS 7671** conventions.
 
 - **Repository:** https://github.com/raytong82/hk-stp-sld-converter
-- **Live Demo:** _Deploying to Vercel_
+- **CI Workflow:** [CI & Deploy to Vercel — Passing](https://github.com/raytong82/hk-stp-sld-converter/actions/runs/51921062403)
+- **Vercel Project:** `hk-stp-sld-converter` (`prj_uwRtX0UCnPtCg3FGtj7nWSADSviH`, Team `team_hKPV9aEpAmj6TKXDz9sng5ji`)
 - **Docs:** [AGENTS.md](./AGENTS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [PROGRESS.md](./PROGRESS.md)
 
 ## Features
@@ -57,12 +58,16 @@ Open `http://localhost:3000`.
 
 ## Deployment (Vercel + GitHub Actions)
 
-1. Push changes to `main` — Vercel's connected Git integration builds and deploys automatically.
-2. GitHub Actions (`.github/workflows/deploy-vercel.yml`) runs `typecheck`, `lint`, `test`, and `build` on every push and PR.
-3. To enable CLI-based deployments directly from GitHub Actions, set:
-   - Secret: `VERCEL_TOKEN`
-   - Variable: `VERCEL_ORG_ID`
-   - Variable: `VERCEL_PROJECT_ID`
+GitHub Actions (`.github/workflows/deploy-vercel.yml`) runs `typecheck`, `lint`, `test`, and `build` on every push and PR, and deploys to Vercel when `VERCEL_TOKEN` is configured.
+
+The Vercel project (`hk-stp-sld-converter`) and non-secret GitHub Actions variables are already created and set:
+- `VERCEL_ORG_ID` = `team_hKPV9aEpAmj6TKXDz9sng5ji`
+- `VERCEL_PROJECT_ID` = `prj_uwRtX0UCnPtCg3FGtj7nWSADSviH`
+
+To activate live deployment, do **either**:
+1. **GitHub Actions CLI Deploy (1 step):** Create a token at https://vercel.com/account/tokens and add it as repository secret **`VERCEL_TOKEN`** in [GitHub Secrets](https://github.com/raytong82/hk-stp-sld-converter/settings/secrets/actions). Then run **CI & Deploy to Vercel** (`workflow_dispatch`) or push to `main`.
+2. **Optional Vercel Git Integration:** Grant the Vercel GitHub App access to `raytong82/hk-stp-sld-converter` (the installation currently uses selected-repository access) and connect the repo under Vercel Project Settings → Git.
+
 
 ## Optional Environment Variables
 

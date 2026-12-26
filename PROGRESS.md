@@ -4,9 +4,10 @@
 | :--- | :--- |
 | **Project** | HK STP Circuit-to-SLD Converter |
 | **Repository** | https://github.com/raytong82/hk-stp-sld-converter |
-| **Live Deployment (Vercel)** | _Pending Step 9 deployment_ |
+| **Live Deployment (Vercel)** | _Ready — add `VERCEL_TOKEN` secret or connect GitHub App to deploy_ |
 | **Vercel Team / Org ID** | `team_hKPV9aEpAmj6TKXDz9sng5ji` |
-| **Vercel Project ID** | _Pending Step 9 link_ |
+| **Vercel Project ID** | `prj_uwRtX0UCnPtCg3FGtj7nWSADSviH` (`hk-stp-sld-converter`) |
+| **GitHub Actions CI Run** | [Run 51921062403 (Success)](https://github.com/raytong82/hk-stp-sld-converter/actions/runs/51921062403) |
 | **Stack** | Next.js 15, React 19, TypeScript, Tailwind CSS v4, Zod, jsPDF, Vitest |
 | **Standards** | HK DSD General Spec, EMSD CoP (Cap. 406E), BS 7671, IEC 60617 (11 kV / 380 V, 50 Hz, TN-S) |
 
@@ -39,11 +40,12 @@
   - [x] Vitest unit tests (`schema`, `electrical-calc`, `converter`, `sld-layout`) — 4/4 files, 12/12 passed
   - [x] `npm run typecheck` (0 errors), `npm run lint` (0 errors/warnings), `npm run build` (Next.js 15.5.31 clean)
   - [x] Browser UI smoke test at `1280×712`: zero console/page errors, centered SLD with zero overflow on Sha Tin STW and Stonecutters Island STW, live Edit Circuit sync, Offline Scan Demo, Diagnostics tabs, and SVG export verified
-- [ ] **Phase 8: Push & Deploy**
-  - [ ] Push to `origin main`
-  - [ ] Link & deploy to Vercel via `create_git_project`
-  - [ ] Configure GitHub Actions variables (`VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`)
-  - [ ] Record live URL & finalize docs
+- [x] **Phase 8: Push & Vercel Project Setup**
+  - [x] Pushed to `origin main` (commit `1569fa6`)
+  - [x] Verified GitHub Actions workflow `CI & Deploy to Vercel` passed (`run 51921062403`)
+  - [x] Created Vercel project `hk-stp-sld-converter` (`prj_uwRtX0UCnPtCg3FGtj7nWSADSviH`)
+  - [x] Configured GitHub Actions variables (`VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`)
+  - [ ] Activate live deployment (user action: add `VERCEL_TOKEN` secret in GitHub repo settings and run `workflow_dispatch` / push to `main`, or grant Vercel GitHub App access to `raytong82/hk-stp-sld-converter`)
 
 ## Architecture Decision Records (ADRs)
 
